@@ -135,8 +135,6 @@
     font-size: 0.75rem;
     font-weight: 600;
     opacity: 0.65;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
 }
 .weather-item .value {
     font-size: 1.25rem;

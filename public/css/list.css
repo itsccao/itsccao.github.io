@@ -63,6 +63,25 @@
     line-height: 1.35;
 }
 
+a.page-list-title-link
+{
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    min-height: 2.75rem;
+    color: var(--link);
+}
+
+a.page-list-title-link:hover
+{
+    color: var(--link-hover);
+}
+
+.page-list-title-link > .site-arrow
+{
+    flex-shrink: 0;
+}
+
 .page-list-date
 {
     display: inline-flex;
@@ -142,6 +161,11 @@ a.page-list-tag:hover
     min-height: 1.35rem;
     flex-shrink: 0;
     display: block;
+}
+
+.page-list-icon-link > .site-arrow--right
+{
+    --arrow-hover-transform: none;
 }
 
 .page-tag-terms-container

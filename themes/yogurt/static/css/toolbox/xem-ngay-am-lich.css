@@ -69,8 +69,6 @@
 .amlich-badge {
     font-size: 0.75rem;
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
     color: var(--link-hover);
     background-color: color-mix(in srgb, var(--link-hover) 12%, transparent);
     padding: 0.25rem 0.75rem;
@@ -113,8 +111,6 @@
     font-size: 0.8rem;
     font-weight: 600;
     opacity: 0.65;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
     margin-bottom: 0.35rem;
 }
 .amlich-canchi-value {

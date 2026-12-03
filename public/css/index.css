@@ -264,7 +264,6 @@ html:has(.home-portrait-dialog[open]) {
     display: flex;
     align-items: flex-start;
     gap: clamp(0.75rem, 3vw, 1.25rem);
-    min-height: clamp(7rem, 13vw, 10rem);
     padding: clamp(1rem, 3vw, 1.75rem);
 }
 

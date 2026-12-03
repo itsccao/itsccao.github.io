@@ -1,21 +1,31 @@
 <div class="page-list-container">
     {{ $grouped := false }}
-    {{ if reflect.IsMap . }}{{ $grouped = .Grouped }}{{ end }}
-    {{ range .Pages }}
-    {{ $targetLink := .RelPermalink }}
-    {{ $isExternal := false }}
-    {{ with .Params.link }}
-        {{ $targetLink = . }}
-        {{ $isExternal = partial "is-external-link.html" . }}
+    {{ $useProjectButtons := false }}
+    {{ if reflect.IsMap . }}
+        {{ $grouped = .Grouped }}
+    {{ else }}
+        {{ $useProjectButtons = eq .RelPermalink ("project/" | relURL) }}
     {{ end }}
+    {{ range .Pages }}
     {{ $isProjectOrLab := or (eq .Section "project") (eq .Section "lab") (eq .Section "toolbox") (eq .Section "tools") (in .RelPermalink "/project/") (in .RelPermalink "/lab/") (in .RelPermalink "/toolbox/") (in .RelPermalink "/tools/") }}
+    {{ $targetLink := or .Params.link .RelPermalink }}
+    {{ if $isProjectOrLab }}
+        {{ $targetLink = or .Params.link .Params.direct .Params.github .RelPermalink }}
+        {{ if and .Params.github (strings.Contains (default "" .Params.link) "github.com") }}
+            {{ $targetLink = .Params.github }}
+        {{ end }}
+    {{ end }}
+    {{ $isExternal := partial "is-external-link.html" $targetLink }}
+    {{ $title := .Title | markdownify }}
     <div class="page-list">
         <div class="page-list-header">
-            {{ if $grouped }}
-            <h3 class="page-list-title">{{ .Title | markdownify }}</h3>
-            {{ else }}
-            <h2 class="page-list-title">{{ .Title | markdownify }}</h2>
-            {{ end }}
+            {{ if $grouped }}<h3 class="page-list-title">{{ else }}<h2 class="page-list-title">{{ end }}
+                {{ if and $isProjectOrLab (not $useProjectButtons) }}
+                <a class="page-list-title-link" href="{{ $targetLink }}"{{ if $isExternal }} target="_blank" rel="noopener noreferrer"{{ end }}><span>{{ $title }}</span>{{ partial "arrow.html" (cond $isExternal "up-right" "right") }}</a>
+                {{ else }}
+                {{ $title }}
+                {{ end }}
+            {{ if $grouped }}</h3>{{ else }}</h2>{{ end }}
         </div>
         {{ if not .Date.IsZero }}
         <time class="page-list-date" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2 January 2006" }}</time>
@@ -35,40 +45,36 @@
             </div>
             {{ end }}
 
-            {{ if $isProjectOrLab }}
+            {{ $github := default "" .Params.github }}
+            {{ $direct := default "" .Params.direct }}
+            {{ $hasGithub := and $github (ne $github $targetLink) }}
+            {{ $hasDirect := and $direct (ne $direct $targetLink) (ne $direct $github) }}
+            {{ if and $isProjectOrLab (or $useProjectButtons $hasGithub $hasDirect) }}
             <div class="page-list-links">
-                {{ $hasGithub := false }}
-                {{ with .Params.github }}
-                    {{ $hasGithub = true }}
-                    <a href="{{ . }}" target="_blank" rel="noopener noreferrer" class="site-button site-button--icon page-list-icon-link" aria-label="GitHub Repository">
-                        {{ partial "github-icon.html" . }}
+                {{ if $useProjectButtons }}
+                    {{ $isGithub := or (eq $targetLink $github) (strings.Contains $targetLink "github.com") }}
+                    {{ $label := cond $isGithub (printf "GitHub repository for %s" .Title) (printf "Open %s" .Title) }}
+                    <a href="{{ $targetLink }}"{{ if $isExternal }} target="_blank" rel="noopener noreferrer"{{ end }} class="site-button site-button--icon page-list-icon-link" aria-label="{{ $label }}">
+                        {{ if $isGithub }}
+                            {{ partial "github-icon.html" $targetLink }}
+                        {{ else }}
+                            {{ partial "arrow.html" (cond $isExternal "up-right" "right") }}
+                        {{ end }}
                     </a>
                 {{ end }}
-                {{ with .Params.link }}
-                    {{ if and (strings.Contains . "github.com") (not $hasGithub) }}
-                        {{ $hasGithub = true }}
-                        <a href="{{ . }}" target="_blank" rel="noopener noreferrer" class="site-button site-button--icon page-list-icon-link" aria-label="GitHub Repository">
-                            {{ partial "github-icon.html" . }}
-                        </a>
-                    {{ else if not (strings.Contains . "github.com") }}
-                        <a href="{{ . }}"{{ if $isExternal }} target="_blank" rel="noopener noreferrer"{{ end }} class="site-button site-button--icon page-list-icon-link" aria-label="Direct Link">
-                            {{ partial "arrow.html" (cond $isExternal "up-right" "right") }}
-                        </a>
-                    {{ end }}
+                {{ if $hasGithub }}
+                    <a href="{{ $github }}" target="_blank" rel="noopener noreferrer" class="site-button site-button--icon page-list-icon-link" aria-label="GitHub repository for {{ .Title }}">
+                        {{ partial "github-icon.html" $github }}
+                    </a>
                 {{ end }}
-                {{ with .Params.direct }}
-                    {{ $external := partial "is-external-link.html" . }}
-                    <a href="{{ . }}"{{ if $external }} target="_blank" rel="noopener noreferrer"{{ end }} class="site-button site-button--icon page-list-icon-link" aria-label="Direct Link">
+                {{ if $hasDirect }}
+                    {{ $external := partial "is-external-link.html" $direct }}
+                    <a href="{{ $direct }}"{{ if $external }} target="_blank" rel="noopener noreferrer"{{ end }} class="site-button site-button--icon page-list-icon-link" aria-label="Direct link for {{ .Title }}">
                         {{ partial "arrow.html" (cond $external "up-right" "right") }}
                     </a>
                 {{ end }}
-                {{ if and (not .Params.link) (not .Params.github) (not .Params.direct) }}
-                    <a href="{{ .RelPermalink }}" class="site-button site-button--icon page-list-icon-link" aria-label="Direct Link">
-                        {{ partial "arrow.html" "right" }}
-                    </a>
-                {{ end }}
             </div>
-            {{ else }}
+            {{ else if not $isProjectOrLab }}
             <a class="site-button site-button--primary page-list-readmore" href="{{ $targetLink }}"{{ if $isExternal }} target="_blank" rel="noopener noreferrer"{{ end }}>Keep reading {{ partial "arrow.html" (cond $isExternal "up-right" "right") }}</a>
             {{ end }}
         </div>
