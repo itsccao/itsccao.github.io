@@ -1,12 +1,16 @@
 <div class="page-list-container">
+    {{ $pages := .Pages }}
     {{ $grouped := false }}
     {{ $useProjectButtons := false }}
     {{ if reflect.IsMap . }}
         {{ $grouped = .Grouped }}
     {{ else }}
         {{ $useProjectButtons = eq .RelPermalink ("project/" | relURL) }}
+        {{ if $useProjectButtons }}
+            {{ $pages = $pages.ByTitle }}
+        {{ end }}
     {{ end }}
-    {{ range .Pages }}
+    {{ range $pages }}
     {{ $isProjectOrLab := or (eq .Section "project") (eq .Section "lab") (eq .Section "toolbox") (eq .Section "tools") (in .RelPermalink "/project/") (in .RelPermalink "/lab/") (in .RelPermalink "/toolbox/") (in .RelPermalink "/tools/") }}
     {{ $targetLink := or .Params.link .RelPermalink }}
     {{ if $isProjectOrLab }}

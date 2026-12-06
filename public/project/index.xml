@@ -10,9 +10,16 @@
 		
 		
 		
-			<lastBuildDate>Sat, 18 Jul 2026 00:00:00 +0000</lastBuildDate>
+			<lastBuildDate>Sun, 06 Dec 2026 00:00:00 +0000</lastBuildDate>
 		
 			<atom:link href="http://localhost:1313/project/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>HCMUS Planner</title>
+				<link>http://localhost:1313/project/hcmus-planner/</link>
+				<pubDate>Sun, 06 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>http://localhost:1313/project/hcmus-planner/</guid>
+				<description></description>
+			</item>
 			<item>
 				<title>HCMUS Discord Notifier</title>
 				<link>http://localhost:1313/project/hcmus-discord-notifier/</link>
