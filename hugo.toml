@@ -1,4 +1,4 @@
-baseURL = "https://itsccao.github.io"
+baseURL = "https://itsccao.pages.dev"
 locale = "en-us"
 theme = "yogurt"
 enableEmoji = true
