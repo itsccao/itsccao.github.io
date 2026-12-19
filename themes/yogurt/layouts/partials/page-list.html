@@ -5,8 +5,8 @@
     {{ if reflect.IsMap . }}
         {{ $grouped = .Grouped }}
     {{ else }}
-        {{ $useProjectButtons = eq .RelPermalink ("project/" | relURL) }}
-        {{ if $useProjectButtons }}
+        {{ $useProjectButtons = in (slice ("project/" | relURL) ("project/toolbox/" | relURL)) .RelPermalink }}
+        {{ if eq .RelPermalink ("project/" | relURL) }}
             {{ $pages = $pages.ByTitle }}
         {{ end }}
     {{ end }}
@@ -24,7 +24,9 @@
     <div class="page-list">
         <div class="page-list-header">
             {{ if $grouped }}<h3 class="page-list-title">{{ else }}<h2 class="page-list-title">{{ end }}
-                {{ if and $isProjectOrLab (not $useProjectButtons) }}
+                {{ if and (not $useProjectButtons) (strings.HasPrefix .RelPermalink "/project/toolbox/") }}
+                <a class="toolbox-title" href="{{ $targetLink }}"{{ if $isExternal }} target="_blank" rel="noopener noreferrer"{{ end }}>{{ $title }}</a>
+                {{ else if and $isProjectOrLab (not $useProjectButtons) }}
                 <a class="page-list-title-link" href="{{ $targetLink }}"{{ if $isExternal }} target="_blank" rel="noopener noreferrer"{{ end }}><span>{{ $title }}</span>{{ partial "arrow.html" (cond $isExternal "up-right" "right") }}</a>
                 {{ else }}
                 {{ $title }}

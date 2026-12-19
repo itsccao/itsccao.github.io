@@ -152,10 +152,6 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-    @view-transition {
-        navigation: auto;
-    }
-
     .page-nav-indicator {
         view-transition-name: nav-indicator;
     }

@@ -63,6 +63,17 @@
     line-height: 1.35;
 }
 
+.page-list-title > .toolbox-title
+{
+    color: inherit;
+    text-decoration: none;
+}
+
+.toolbox-title:is(:hover, :focus-visible)
+{
+    text-decoration: underline;
+}
+
 a.page-list-title-link
 {
     display: inline-flex;

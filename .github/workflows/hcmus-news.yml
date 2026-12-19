@@ -1,0 +1,44 @@
+name: HCMUS News
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/hcmus-news.yml'
+      - 'scripts/hcmus_news.py'
+      - 'themes/yogurt/static/hcmus-news.json'
+  schedule:
+    - cron: '3,13,23,33,43,53 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+concurrency: hcmus-news
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          sparse-checkout: scripts
+      - name: Publish changed feeds to the data branch
+        run: |
+          mkdir snapshot
+          parent=""
+          if git ls-remote --exit-code --heads origin hcmus-news; then
+            git fetch --depth=1 origin refs/heads/hcmus-news
+            git show FETCH_HEAD:news.json > snapshot/news.json
+            parent="-p FETCH_HEAD"
+          else
+            git show HEAD:themes/yogurt/static/hcmus-news.json > snapshot/news.json
+          fi
+          python3 scripts/hcmus_news.py snapshot/news.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          blob=$(git hash-object -w snapshot/news.json)
+          tree=$(printf '100644 blob %s\tnews.json\n' "$blob" | git mktree)
+          if [[ -n "$parent" && "$tree" == "$(git rev-parse FETCH_HEAD^{tree})" ]]; then exit 0; fi
+          commit=$(git commit-tree "$tree" $parent -m '[CF-Pages-Skip] Update HCMUS News')
+          git push origin "$commit:refs/heads/hcmus-news"

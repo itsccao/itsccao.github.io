@@ -1,0 +1,28 @@
+<div class="fit-wrapper">
+    <div class="site-panel amlich-header-note fit-update-note">
+        {{ partial "info-icon.html" . }}
+        <span>Tin tức tự động làm mới mỗi 10 phút.</span>
+    </div>
+
+    <div class="fit-section-header">
+        <h2 class="fit-section-title">Tin mới nhất</h2>
+        <select class="site-field" id="news-source" aria-label="Lọc theo nguồn tin">
+            <option value="">Tất cả nguồn tin</option>
+        </select>
+    </div>
+
+    <div id="hcmus-fit-status" role="status">Đang tải…</div>
+    <template id="news-entry">
+        <article class="page-list">
+            <div class="news-meta">
+                <span></span>
+                <time class="page-list-date"></time>
+            </div>
+            <h3><a target="_blank" rel="noopener noreferrer"></a></h3>
+        </article>
+    </template>
+    <div class="page-list-container" id="news-items"></div>
+    <button class="site-button" id="news-more" type="button" hidden>Xem thêm</button>
+</div>
+
+<script src="/js/toolbox/hcmus-news.js"{{ if and hugo.IsProduction (not hugo.IsServer) }} data-feed="https://raw.githubusercontent.com/itsccao/itsccao.github.io/hcmus-news/news.json"{{ end }}></script>
