@@ -1,14 +1,21 @@
 """Build a static news snapshot. Retain the last good items for failed sources."""
 import json
 import sys
+import time
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from html import unescape
+from http.client import IncompleteRead
 from pathlib import Path
+from urllib.error import HTTPError
 from urllib.parse import urlsplit
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 from xml.etree import ElementTree
+
+# Several HCMUS feeds reject the default Python-urllib user agent with HTTP 403.
+USER_AGENT = "HCMUS-News/1.0 (+https://itsccao.pages.dev/project/toolbox/hcmus-news/)"
+VIETNAM = timezone(timedelta(hours=7))
 
 FEEDS = [
     ("rss/hcmus-nguoi-hoc", "Thông tin người học",
@@ -24,31 +31,73 @@ FEEDS = [
 ]
 
 
+def download(url, kind):
+    request = Request(url, headers={
+        "User-Agent": USER_AGENT,
+        "Accept": "application/rss+xml, application/xml, text/xml" if kind == "rss" else "application/json",
+        "Accept-Language": "vi-VN,vi;q=0.9,en-US;q=0.8,en;q=0.7",
+    })
+    delays = iter((2, 4))
+    while True:
+        try:
+            with urlopen(request, timeout=30) as response:
+                return response.read()
+        except (OSError, IncompleteRead) as error:
+            if isinstance(error, HTTPError):
+                error.close()
+                if error.code not in (408, 500, 502, 503, 504):
+                    raise
+            delay = next(delays, None)
+            if delay is None:
+                raise
+            time.sleep(delay)
+
+
+def parse_date(value, default_zone=timezone.utc):
+    if not isinstance(value, str) or not value.strip():
+        return None
+    try:
+        date = datetime.fromisoformat(value.strip())
+    except ValueError:
+        try:
+            date = parsedate_to_datetime(value)
+        except (TypeError, ValueError, OverflowError):
+            return None
+    return date if date.tzinfo else date.replace(tzinfo=default_zone)
+
+
 def parse(kind, raw):
     if kind == "wp_json":
         for p in json.loads(raw):
-            yield unescape(p["title"]["rendered"]), p["link"], datetime.fromisoformat(p["date_gmt"] + "+00:00")
+            date = parse_date(p.get("date_gmt")) or parse_date(p.get("date"), VIETNAM)
+            yield (p.get("title") or {}).get("rendered"), p.get("link"), date
     elif kind == "ctsv_json":
         for p in json.loads(raw)["data"]:
-            slug = p["slug"] or p["idCode"]
-            yield p["title"], f"https://ctsv.hcmus.edu.vn/news/{slug}", datetime.fromisoformat(p["createdAt"])
+            slug = p.get("slug") or p.get("idCode")
+            if slug:
+                date = parse_date(p.get("createdAt")) or parse_date(p.get("updatedAt"))
+                yield p.get("title"), f"https://ctsv.hcmus.edu.vn/news/{slug}", date
     else:
         for p in ElementTree.fromstring(raw).iter("item"):
-            yield p.findtext("title"), p.findtext("link"), parsedate_to_datetime(p.findtext("pubDate"))
+            date = parse_date(p.findtext("pubDate")) or parse_date(p.findtext("{*}updated"))
+            yield p.findtext("title"), p.findtext("link"), date
 
 
 def fetch(feed):
-    key, name, kind, url = feed
+    key, _, kind, url = feed
     try:
-        with urlopen(url, timeout=25) as response:
-            raw = response.read()
+        raw = download(url, kind)
         posts = {}
         for title, link, date in parse(kind, raw):
+            if not link or not date:
+                continue
+            link = link.strip()
+            title = unescape(title or "").strip() or "Thông báo mới"
             parts = urlsplit(link)
             host = parts.hostname or ""
             if parts.scheme not in ("http", "https") or not (host == "hcmus.edu.vn" or host.endswith(".hcmus.edu.vn")):
                 continue
-            posts[link] = dict(title=title.strip(), link=link, date=date.astimezone(timezone.utc).isoformat())
+            posts[link] = dict(title=title, link=link, date=date.astimezone(timezone.utc).isoformat())
         if not posts:
             raise ValueError("Empty feed")
         return sorted(posts.values(), key=lambda p: p["date"], reverse=True)
