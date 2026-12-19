@@ -2,7 +2,7 @@
   {
     "key": "rss/hcmus-nguoi-hoc",
     "name": "Thông tin người học",
-    "stale": true,
+    "stale": false,
     "posts": [
       {
         "title": "MỨC THU HỌC PHÍ CÁC CHƯƠNG TRÌNH NĂM HỌC 2026-2027",
@@ -566,7 +566,7 @@
   {
     "key": "rss/fit-hcmus",
     "name": "fit@hcmus",
-    "stale": true,
+    "stale": false,
     "posts": [
       {
         "title": "[Q2] Golden Owl Corporation Tuyển dụng Thực Tập Sinh AI Tháng 12/2026",
@@ -623,7 +623,7 @@
   {
     "key": "rss/ktdbcl-lich-thi",
     "name": "Phòng Khảo thí & Đảm bảo chất lượng - Lịch thi",
-    "stale": true,
+    "stale": false,
     "posts": [
       {
         "title": "Lịch thi cuối kỳ HK1/26-27 chính quy tại LT và NVC",
@@ -880,7 +880,7 @@
   {
     "key": "rss/ktdbcl-thong-bao",
     "name": "Phòng Khảo thí & Đảm bảo chất lượng - Thông báo",
-    "stale": true,
+    "stale": false,
     "posts": [
       {
         "title": "Thông báo SV đánh giá môn học - GV HK1/2026-2027 (Chương trình đại trà Chính quy)",
