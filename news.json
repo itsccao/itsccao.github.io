@@ -566,7 +566,7 @@
   {
     "key": "rss/fit-hcmus",
     "name": "fit@hcmus",
-    "stale": true,
+    "stale": false,
     "posts": [
       {
         "title": "TMA Tech Group tuyển dụng Tester Intern dành cho sinh viên năm 3, năm 4",
