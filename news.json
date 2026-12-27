@@ -566,8 +566,13 @@
   {
     "key": "rss/fit-hcmus",
     "name": "fit@hcmus",
-    "stale": true,
+    "stale": false,
     "posts": [
+      {
+        "title": "Khoa Công nghệ thông tin tuyển dụng vị trí Chuyên viên",
+        "link": "http://www.fit.hcmus.edu.vn/vn/Default.aspx?tabid=292&newsid=17735",
+        "date": "2026-12-27T10:09:11+00:00"
+      },
       {
         "title": "TMA Tech Group tuyển dụng Tester Intern dành cho sinh viên năm 3, năm 4",
         "link": "http://www.fit.hcmus.edu.vn/vn/Default.aspx?tabid=292&newsid=17733",
@@ -612,11 +617,6 @@
         "title": "[Q.Bình Thạnh] Golden Owl Corporation Tuyển dụng Thực Tập Sinh DevOps Tháng 12/2026",
         "link": "http://www.fit.hcmus.edu.vn/vn/Default.aspx?tabid=292&newsid=17726",
         "date": "2026-12-17T16:10:34+00:00"
-      },
-      {
-        "title": "Chương trình Lãnh đạo trẻ toàn cầu (Global Young Leaders) 2027/28 - Đại học Khoa học và Công nghệ Pohang (POSTECH)​",
-        "link": "http://www.fit.hcmus.edu.vn/vn/Default.aspx?tabid=292&newsid=17725",
-        "date": "2026-12-16T14:05:22+00:00"
       }
     ]
   },
