@@ -566,7 +566,7 @@
   {
     "key": "rss/fit-hcmus",
     "name": "fit@hcmus",
-    "stale": false,
+    "stale": true,
     "posts": [
       {
         "title": "Khoa Công nghệ thông tin tuyển dụng vị trí Chuyên viên",
