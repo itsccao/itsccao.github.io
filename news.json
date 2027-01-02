@@ -566,7 +566,7 @@
   {
     "key": "rss/fit-hcmus",
     "name": "fit@hcmus",
-    "stale": false,
+    "stale": true,
     "posts": [
       {
         "title": "APCS kỷ niệm 20 năm: Tiên phong đổi mới, vươn tới tầm cao mới",
